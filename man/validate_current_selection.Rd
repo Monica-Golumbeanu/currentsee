@@ -4,10 +4,12 @@
 \alias{validate_current_selection}
 \title{Validate Current Selection}
 \usage{
-validate_current_selection(data)
+validate_current_selection(data, step_columns)
 }
 \arguments{
 \item{data}{A data frame containing a 'current' column}
+
+\item{step_columns}{Character vector of column names representing steps}
 }
 \value{
 NULL (function validates or throws error via shiny::validate)

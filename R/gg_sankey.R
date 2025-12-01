@@ -113,3 +113,36 @@ make_sankey <- function(
 
   return(p)
 }
+
+
+# plot_violin_cov <- function(df_step) {
+#   df_long <- df_step %>%
+#     select(model, mean_itn_cov, mean_irs_cov, mean_cm_cov, mean_chem_cov, mean_vacc_cov) %>%
+#     pivot_longer(
+#       cols = starts_with("mean_"),
+#       names_to = "coverage_type",
+#       values_to = "value"
+#     )
+#
+#   ggplot(df_long, aes(x = coverage_type, y = value, fill = model)) +
+#     geom_violin(alpha = 0.7, trim = FALSE) +
+#     geom_boxplot(width = 0.1, position = position_dodge(0.9), outlier.size = 0.5) +
+#     labs(title = "Coverage distributions by model", x = NULL, y = "Mean coverage") +
+#     theme_bw() +
+#     theme(axis.text.x = element_text(angle = 45, hjust = 1))
+# }
+
+
+# make_plots_per_step <- function(df_all) {
+#   step_cols <- c("-3", "-2", "-1", "0", "1", "2", "3")
+#
+#   map(step_cols, function(step) {
+#     df_step <- df_all %>% filter(!!sym(step) == 1)
+#
+#     list(
+#       step = step,
+#       violin = plot_violin_cov(df_step),
+#       # bars   = plot_bar_levels(df_step)
+#     )
+#   })
+# }

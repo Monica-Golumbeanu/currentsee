@@ -60,31 +60,41 @@ ui <- fluidPage(
             width = 3
           ),
           mainPanel(
-            div(
-              style = "margin-bottom: 20px;",
-              radioButtons(
-                "plot_type",
-                "Select view:",
-                choices = list(
-                  "Full pathway" = "full",
-                  "Removing interventions" = "down",
-                  "Adding interventions" = "up"
+            # Adding separate tabs for Sankeys and features distributions
+            tabsetPanel(
+              tabPanel(
+                "Sankey diagram",
+                div(
+                  style = "margin-bottom: 20px;",
+                  radioButtons(
+                    "plot_type",
+                    "Select view:",
+                    choices = list(
+                      "Full pathway" = "full",
+                      "Removing interventions" = "down",
+                      "Adding interventions" = "up"
+                    ),
+                    selected = "full",
+                    inline = TRUE
+                  )
                 ),
-                selected = "full",
-                inline = TRUE
+                conditionalPanel(
+                  condition = "input.plot_type == 'full'",
+                  uiOutput("sankey_full_container")
+                ),
+                conditionalPanel(
+                  condition = "input.plot_type == 'down'",
+                  uiOutput("sankey_down_container")
+                ),
+                conditionalPanel(
+                  condition = "input.plot_type == 'up'",
+                  uiOutput("sankey_up_container")
+                )
+              ),
+              tabPanel(
+                "Site features",
+                uiOutput("features_step_plots")
               )
-            ),
-            conditionalPanel(
-              condition = "input.plot_type == 'full'",
-              uiOutput("sankey_full_container")
-            ),
-            conditionalPanel(
-              condition = "input.plot_type == 'down'",
-              uiOutput("sankey_down_container")
-            ),
-            conditionalPanel(
-              condition = "input.plot_type == 'up'",
-              uiOutput("sankey_up_container")
             )
           )
         )
@@ -159,6 +169,21 @@ server <- function(input, output, session) {
     }
   })
 
+  observe({
+    plotlist <- make_plots_per_step(filtered_data(), paste(steps))
+
+    lapply(plotlist, function(step_item) {
+      step <- step_item$step
+      lapply(step_item$plots, function(pkg_item) {
+        pkg <- pkg_item$package
+        local({
+          output[[paste0("distr_", step, "_", pkg)]] <- renderPlot(pkg_item$distr)
+          output[[paste0("bars_", step, "_", pkg)]]   <- renderPlot(pkg_item$bars)
+        })
+      })
+    })
+  })
+
   # Coverage indicator
   output$coverage_box <- renderUI({
     create_coverage_box(nrow(df), nrow(filtered_data()))
@@ -175,6 +200,39 @@ server <- function(input, output, session) {
 
   output$sankey_up <- renderPlot({
     create_sankey_plot(filtered_data(), paste(steps[steps >= 0]))
+  })
+
+  output$features_step_plots <- renderUI({
+    plotlist <- make_plots_per_step(filtered_data(), paste(steps))
+
+    tagList(
+      lapply(plotlist, function(step_item) {
+        step <- step_item$step
+        tags$details(
+          # add style: bold, bigger, cursor pointer
+          tags$summary(
+            paste0("\u25B6 Step: ", step),  # ▶ symbol
+            style = "font-weight:bold; font-size:18px; cursor:pointer; margin-bottom: 10px;"
+          ),
+          tagList(
+            lapply(step_item$plots, function(pkg_item) {
+              tagList(
+                h4(paste("Package:", pkg_item$package)),
+                fluidRow(
+                  column(6,
+                         plotOutput(paste0("distr_", step, "_", pkg_item$package))
+                  ),
+                  column(6,
+                         plotOutput(paste0("bars_", step, "_", pkg_item$package))
+                  )
+                ),
+                hr()
+              )
+            })
+          )
+        )
+      })
+    )
   })
 
   # Dynamic plot containers with appropriate widths

@@ -20,7 +20,8 @@ Imports:
     bsicons,
     ggplot2,
     ggnewscale,
-    tidyr
+    tidyr,
+    purrr
 Suggests:
     knitr,
     qpdf,
